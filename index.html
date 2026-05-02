@@ -2,126 +2,252 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Form Validation</title>
+<title>Assignment 6 Form</title>
 
 <style>
 body {
-    font-family: Arial;
-    background: #f2f2f2;
+  font-family: Arial;
+  background: linear-gradient(to right, #667eea, #764ba2);
+}
+
+.container {
+  width: 400px;
+  margin: 40px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
 }
 
 form {
-    width: 300px;
-    margin: 50px auto;
-    padding: 20px;
-    background: white;
-    border-radius: 10px;
+  display: flex;
+  flex-direction: column;
 }
 
-input {
-    width: 90%;
-    padding: 8px;
-    margin: 10px 0;
+label {
+  margin-top: 10px;
+  font-weight: bold;
 }
 
-.error {
-    color: red;
-    font-size: 12px;
+input, select {
+  padding: 8px;
+  margin-top: 5px;
+}
+
+span {
+  color: red;
+  font-size: 12px;
 }
 
 button {
-    width: 100%;
-    padding: 10px;
-    background: green;
-    color: white;
-    border: none;
-    cursor: pointer;
+  margin-top: 15px;
+  padding: 10px;
+  background: green;
+  color: white;
+  border: none;
+  cursor: pointer;
 }
 
 button:disabled {
-    background: gray;
+  background: gray;
 }
 </style>
 </head>
 
 <body>
 
-<form id="myForm">
-    <h3>Form Validation</h3>
+<div class="container">
+<h2>Form Validation</h2>
 
-    <!-- Name -->
-    <input type="text" id="name" placeholder="Enter Name">
-    <div class="error" id="nameError"></div>
+<form onsubmit="return handleSubmit()">
 
-    <!-- Password -->
-    <input type="password" id="password" placeholder="Enter Password">
-    <div class="error" id="passwordError"></div>
+<!-- Name -->
+<label>Name:</label>
+<input type="text" id="name">
+<span id="nameError"></span>
 
-    <!-- Email -->
-    <input type="text" id="email" placeholder="Enter Email">
-    <div class="error" id="emailError"></div>
+<!-- Email -->
+<label>Email:</label>
+<input type="text" id="email">
+<span id="emailError"></span>
 
-    <button id="submitBtn" disabled>Submit</button>
+<!-- Password -->
+<label>Password:</label>
+<input type="password" id="password">
+<span id="passError"></span>
+
+<!-- City -->
+<label>City:</label>
+<select id="city">
+  <option value="">Select City</option>
+  <option>Rawalpindi</option>
+  <option>Lahore</option>
+  <option>Karachi</option>
+</select>
+<span id="cityError"></span>
+
+<!-- Gender -->
+<label>Gender:</label>
+<input type="radio" name="gender" value="Male"> Male
+<input type="radio" name="gender" value="Female"> Female
+<span id="genderError"></span>
+
+<!-- Hobbies -->
+<label>Hobbies:</label>
+<input type="checkbox" class="hobby" value="Playing Cricket"> Playing Cricket
+<input type="checkbox" class="hobby" value="Coding"> Coding
+<span id="hobbyError"></span>
+
+<!-- Button -->
+<button id="submitBtn" disabled>Submit</button>
+
 </form>
+</div>
 
 <script>
 const nameInput = document.getElementById("name");
-const passwordInput = document.getElementById("password");
 const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const cityInput = document.getElementById("city");
 const submitBtn = document.getElementById("submitBtn");
 
-function validate() {
-    let isValid = true;
+// 👇 touched tracking
+let touched = {
+  name: false,
+  email: false,
+  password: false,
+  city: false,
+  gender: false,
+  hobby: false
+};
 
-    // NAME VALIDATION
-    const name = nameInput.value;
-    if (name === "") {
-        document.getElementById("nameError").innerText = "Name is required";
-        isValid = false;
-    } else if (name.length !== 3) {
-        document.getElementById("nameError").innerText = "Name must be exactly 3 characters";
-        isValid = false;
-    } else {
-        document.getElementById("nameError").innerText = "";
-    }
+function validateForm() {
 
-    // PASSWORD VALIDATION
-    const password = passwordInput.value;
+let valid = true;
 
-    const letters = password.replace(/[^a-zA-Z]/g, "").length;
-    const numbers = password.replace(/[^0-9]/g, "").length;
-    const special = password.replace(/[a-zA-Z0-9]/g, "").length;
-
-    if (password.length !== 8) {
-        document.getElementById("passwordError").innerText = "Password must be 8 characters";
-        isValid = false;
-    } else if (letters !== 3 || numbers !== 4 || special !== 1) {
-        document.getElementById("passwordError").innerText =
-        "Password must have 3 letters, 4 numbers & 1 special character";
-        isValid = false;
-    } else {
-        document.getElementById("passwordError").innerText = "";
-    }
-
-    // EMAIL VALIDATION
-    const email = emailInput.value;
-
-    if (!email.includes("@") || !email.endsWith(".com")) {
-        document.getElementById("emailError").innerText =
-        "Email must contain @ and end with .com";
-        isValid = false;
-    } else {
-        document.getElementById("emailError").innerText = "";
-    }
-
-    // BUTTON ENABLE / DISABLE
-    submitBtn.disabled = !isValid;
+// NAME
+if (touched.name) {
+  let name = nameInput.value.trim();
+  if (name === "") {
+    nameError.innerText = "Name required";
+    valid = false;
+  } else if (name.length !== 3) {
+    nameError.innerText = "Exactly 3 characters";
+    valid = false;
+  } else {
+    nameError.innerText = "";
+  }
 }
 
-// EVENT LISTENERS
-nameInput.addEventListener("input", validate);
-passwordInput.addEventListener("input", validate);
-emailInput.addEventListener("input", validate);
+// EMAIL
+if (touched.email) {
+  let email = emailInput.value.trim();
+  if (email === "") {
+    emailError.innerText = "Email required";
+    valid = false;
+  } else if (!email.includes("@") || !email.endsWith(".com")) {
+    emailError.innerText = "Invalid email";
+    valid = false;
+  } else {
+    emailError.innerText = "";
+  }
+}
+
+// PASSWORD
+if (touched.password) {
+  let password = passwordInput.value.trim();
+
+  let letters = (password.match(/[a-zA-Z]/g) || []).length;
+  let digits = (password.match(/[0-9]/g) || []).length;
+  let special = (password.match(/[^a-zA-Z0-9]/g) || []).length;
+
+  if (password === "") {
+    passError.innerText = "Password required";
+    valid = false;
+  } else if (password.length !== 8 || letters !== 3 || digits !== 4 || special !== 1) {
+    passError.innerText = "3 letters, 4 digits, 1 special (8 chars)";
+    valid = false;
+  } else {
+    passError.innerText = "";
+  }
+}
+
+// CITY
+if (touched.city) {
+  if (cityInput.value === "") {
+    cityError.innerText = "Select city";
+    valid = false;
+  } else {
+    cityError.innerText = "";
+  }
+}
+
+// GENDER
+if (touched.gender) {
+  let gender = document.querySelector('input[name="gender"]:checked');
+  if (!gender) {
+    genderError.innerText = "Select gender";
+    valid = false;
+  } else {
+    genderError.innerText = "";
+  }
+}
+
+// HOBBIES
+if (touched.hobby) {
+  let hobbies = document.querySelectorAll(".hobby:checked");
+  if (hobbies.length === 0) {
+    hobbyError.innerText = "Select at least 1 hobby";
+    valid = false;
+  } else {
+    hobbyError.innerText = "";
+  }
+}
+
+// BUTTON
+submitBtn.disabled = !valid;
+
+}
+
+// EVENTS (mark touched first)
+nameInput.addEventListener("input", () => {
+  touched.name = true;
+  validateForm();
+});
+
+emailInput.addEventListener("input", () => {
+  touched.email = true;
+  validateForm();
+});
+
+passwordInput.addEventListener("input", () => {
+  touched.password = true;
+  validateForm();
+});
+
+cityInput.addEventListener("change", () => {
+  touched.city = true;
+  validateForm();
+});
+
+document.querySelectorAll('input[name="gender"]').forEach(el => {
+  el.addEventListener("change", () => {
+    touched.gender = true;
+    validateForm();
+  });
+});
+
+document.querySelectorAll('.hobby').forEach(el => {
+  el.addEventListener("change", () => {
+    touched.hobby = true;
+    validateForm();
+  });
+});
+
+function handleSubmit() {
+  alert("Form submitted successfully!");
+  return false;
+}
+
 </script>
 
 </body>
